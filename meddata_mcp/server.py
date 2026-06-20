@@ -29,14 +29,22 @@ from typing import Any
 
 import httpx
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 
 from .config import BASE_URL, TIMEOUT, resolve_api_key
 
 # stateless_http=True so that, when hosted over HTTP, each tool call is handled
 # within the request that carried the caller's config (see _smithery.py).
+#
+# DNS-rebinding protection validates the Host header against an allowlist, which
+# is meant for servers bound to localhost. This is a public, multi-tenant HTTP
+# gateway reached through Railway/Smithery under arbitrary hostnames, so that
+# check is disabled here; access is gated by the per-request MedData API key and
+# the API's own quotas, not by the Host header.
 mcp = FastMCP(
     name="MedData",
     stateless_http=True,
+    transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
     instructions=(
         "Tools for looking up drug and supplement information and checking "
         "interactions, backed by free U.S. government health databases (openFDA, "
