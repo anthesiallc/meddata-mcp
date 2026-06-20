@@ -85,13 +85,46 @@ Add to `claude_desktop_config.json` (Settings → Developer → Edit Config):
 
 Add the same block to `~/.cursor/mcp.json` (or the project `.cursor/mcp.json`).
 
+### Smithery (hosted, no install)
+
+The server is hosted on [Smithery](https://smithery.ai/server/anthesiallc/meddata),
+so MCP clients that support Smithery can connect without installing anything. You
+provide your MedData API key in the Smithery config and it routes to the server.
+
+### LangChain / LangGraph
+
+Any LangChain or LangGraph agent can use these tools through
+[`langchain-mcp-adapters`](https://github.com/langchain-ai/langchain-mcp-adapters):
+
+```python
+# pip install langchain-mcp-adapters langgraph "langchain[anthropic]"
+from langchain_mcp_adapters.client import MultiServerMCPClient
+
+client = MultiServerMCPClient(
+    {
+        "meddata": {
+            "transport": "stdio",
+            "command": "uvx",
+            "args": ["meddata-mcp"],
+            "env": {"MEDDATA_API_KEY": "md_your_key"},
+        }
+    }
+)
+tools = await client.get_tools()
+# hand `tools` to a LangGraph/LangChain agent, e.g.
+# from langgraph.prebuilt import create_react_agent
+# agent = create_react_agent("anthropic:claude-opus-4-8", tools)
+```
+
+LlamaIndex works the same way via its MCP tool spec.
+
 ## Develop from source
 
 ```bash
-cd mcp_server
+git clone https://github.com/anthesiallc/meddata-mcp && cd meddata-mcp
 python -m venv .venv
-.venv/Scripts/python -m pip install -e .   # Windows
-# .venv/bin/pip install -e .                # macOS/Linux
+.venv/Scripts/python -m pip install -e ".[http]"   # Windows; [http] adds uvicorn for --http
+# .venv/bin/pip install -e ".[http]"                # macOS/Linux
 MEDDATA_API_KEY=md_your_key .venv/Scripts/python -m meddata_mcp.server
 ```
 
