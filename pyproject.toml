@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "meddata-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "MCP server for the MedData API: drug and supplement lookup and interaction checks from free U.S. government health databases."
 readme = "README.md"
 requires-python = ">=3.10"
