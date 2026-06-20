@@ -1,0 +1,24 @@
+# Smithery configuration for the MedData MCP server.
+# https://smithery.ai/docs
+#
+# Local STDIO server: each user supplies their own MedData API key, and Smithery
+# launches the published PyPI package via uvx with that key in the environment.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - meddataApiKey
+    properties:
+      meddataApiKey:
+        type: string
+        title: MedData API Key
+        description: >-
+          Your MedData API key. Get a free one (250 calls/month, no card) at
+          https://meddata.anthesia.io
+  commandFunction: |
+    (config) => ({
+      command: "uvx",
+      args: ["meddata-mcp"],
+      env: { MEDDATA_API_KEY: config.meddataApiKey }
+    })
