@@ -5,14 +5,17 @@ Protocol tools so that agents and MCP-capable clients (Claude Desktop, Cursor,
 ChatGPT connectors, agent frameworks) can look up drug and supplement data and
 check interactions conversationally.
 
-This is a thin wrapper: every tool maps to one REST endpoint. The API key is
-read from the MEDDATA_API_KEY environment variable. Get a free key (250
-calls/month, no card) from https://meddata.anthesia.io or by POSTing your email
-to /api/v1/signup -- the key comes back in the response.
+This is a thin wrapper: every tool maps to one REST endpoint.
+
+The API key is resolved per request: in stdio/local mode from the
+MEDDATA_API_KEY environment variable; when hosted over HTTP (e.g. on Smithery)
+from each caller's session config. Get a free key (250 calls/month, no card)
+from https://meddata.anthesia.io or by POSTing your email to /api/v1/signup --
+the key comes back in the response.
 
 Run it:
     MEDDATA_API_KEY=md_... meddata-mcp                 # stdio (default)
-    MEDDATA_API_KEY=md_... meddata-mcp --http          # streamable-http
+    MEDDATA_API_KEY=md_... meddata-mcp --http          # streamable-HTTP on $PORT
     MEDDATA_API_KEY=md_... python -m meddata_mcp.server # equivalent
 
 Drug and supplement data is for informational purposes only and is not medical
@@ -27,12 +30,13 @@ from typing import Any
 import httpx
 from mcp.server.fastmcp import FastMCP
 
-BASE_URL = os.environ.get("MEDDATA_BASE_URL", "https://meddata.anthesia.io").rstrip("/")
-API_KEY = os.environ.get("MEDDATA_API_KEY", "")
-TIMEOUT = float(os.environ.get("MEDDATA_TIMEOUT", "30"))
+from .config import BASE_URL, TIMEOUT, resolve_api_key
 
+# stateless_http=True so that, when hosted over HTTP, each tool call is handled
+# within the request that carried the caller's config (see _smithery.py).
 mcp = FastMCP(
-    "meddata",
+    name="MedData",
+    stateless_http=True,
     instructions=(
         "Tools for looking up drug and supplement information and checking "
         "interactions, backed by free U.S. government health databases (openFDA, "
@@ -46,15 +50,17 @@ mcp = FastMCP(
 
 async def _get(path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
     """Call a MedData GET endpoint and return parsed JSON (or an error dict)."""
-    if not API_KEY:
+    api_key = resolve_api_key()
+    if not api_key:
         return {
             "error": "missing_api_key",
             "detail": (
-                "Set the MEDDATA_API_KEY environment variable. Get a free key at "
-                "https://meddata.anthesia.io (no credit card)."
+                "No MedData API key configured. Set the MEDDATA_API_KEY environment "
+                "variable (stdio) or provide your key in the client config (hosted). "
+                "Get a free key at https://meddata.anthesia.io (no credit card)."
             ),
         }
-    headers = {"X-API-Key": API_KEY, "Accept": "application/json"}
+    headers = {"X-API-Key": api_key, "Accept": "application/json"}
     try:
         async with httpx.AsyncClient(timeout=TIMEOUT) as client:
             resp = await client.get(f"{BASE_URL}{path}", params=params, headers=headers)
@@ -177,10 +183,38 @@ async def get_usage() -> dict[str, Any]:
     return await _get("/api/v1/billing/usage")
 
 
+def run_http() -> None:
+    """Serve over streamable-HTTP with CORS + Smithery config middleware.
+
+    Listens on $PORT (Smithery sets this; defaults to 8080) at /mcp.
+    """
+    import uvicorn
+    from starlette.middleware.cors import CORSMiddleware
+
+    from ._smithery import SmitheryConfigMiddleware
+
+    app = mcp.streamable_http_app()
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["*"],
+        expose_headers=["mcp-session-id"],
+        max_age=86400,
+    )
+    app = SmitheryConfigMiddleware(app)
+
+    port = int(os.environ.get("PORT", "8080"))
+    uvicorn.run(app, host="0.0.0.0", port=port, log_level="info")
+
+
 def main() -> None:
     """Run the MCP server. Use --http for streamable-HTTP, otherwise stdio."""
-    transport = "streamable-http" if "--http" in sys.argv else "stdio"
-    mcp.run(transport=transport)
+    if "--http" in sys.argv:
+        run_http()
+    else:
+        mcp.run(transport="stdio")
 
 
 if __name__ == "__main__":
