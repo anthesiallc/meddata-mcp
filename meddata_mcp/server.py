@@ -226,6 +226,7 @@ async def assess_routine(
     goals: list[str] | None = None,
     with_food: bool | None = None,
     medication_timing: str | None = None,
+    class_matching: bool = False,
 ) -> dict[str, Any]:
     """Assess a whole routine of drugs and supplements, with sources and coverage.
 
@@ -292,6 +293,13 @@ async def assess_routine(
             unknown; the response will say when a finding depends on it.
         medication_timing: "fixed" if the medication's dose time cannot move,
             "flexible" if it can. Leave as None if unknown.
+        class_matching: Off by default. When on, a drug also matches the
+            therapeutic classes a supplement record names, not only the drug
+            names it lists — escitalopram against a record that says "SSRIs
+            (sertraline, fluoxetine, paroxetine, citalopram)". Those findings
+            carry basis.level "class" and name the class they rest on, so they
+            are always distinguishable from an explicit match. Turning it on
+            widens what the API asserts; say so if you rely on it.
     """
     if len(items) < 2:
         return {"error": "too_few_items", "detail": "Provide at least 2 items to compare."}
@@ -309,6 +317,7 @@ async def assess_routine(
             "medication_timing": medication_timing,
             "with_food": with_food,
         },
+        "options": {"class_matching": class_matching},
     }
     if goals:
         body["goals"] = [goal.strip() for goal in goals if goal and goal.strip()]

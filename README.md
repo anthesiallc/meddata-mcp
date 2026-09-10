@@ -40,7 +40,12 @@ The distinction that matters most is in `pairs_checked[].status`:
 | `unresolved` | an item did not resolve, so nothing could be checked |
 
 `not_covered` and `no_finding_in_sources` are different answers, and a flat
-empty list cannot tell them apart. Findings also carry `basis.level`
+empty list cannot tell them apart.
+
+`assess_routine` also takes `class_matching` (default off). With it on, a drug
+matches the therapeutic classes a supplement record names, not only the drug
+names it lists; those findings carry `basis.level: "class"` and name the class,
+so an inferred match stays distinguishable from an explicit one. Findings also carry `basis.level`
 (`formulation` / `ingredient` / `class`) saying how closely the source matches
 what was submitted, three-state `timing` and `food` conditions where silence is
 `not_documented` rather than "no effect", and `references[]` with the document
