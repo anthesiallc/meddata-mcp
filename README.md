@@ -20,7 +20,31 @@ work happens in the API.
 | `search_supplements` | Search supplements by name; returns supplement IDs |
 | `get_supplement` | Full supplement fact sheet by ID |
 | `check_interactions` | Interactions across a mixed list of 2-10 drugs/supplements |
+| `assess_routine` | Full assessment of a routine: per-pair coverage, sources, timing and food conditions |
 | `get_usage` | Current billing period usage and plan limit |
+
+### check_interactions vs assess_routine
+
+`check_interactions` returns a flat list of interactions. `assess_routine`
+returns the reasoning: what each submitted name resolved to, what was consulted
+for every pair, and the document behind each finding. Reach for it when the
+answer will be explained or acted on rather than just displayed.
+
+The distinction that matters most is in `pairs_checked[].status`:
+
+| status | means |
+|--------|-------|
+| `finding` | one or more grounded findings, listed in `findings[]` |
+| `no_finding_in_sources` | a source covering this kind of pair was consulted and had nothing. Absence of a finding is not evidence of safety |
+| `not_covered` | **no** source covers this kind of pair, so it was not assessed. Most supplement-supplement pairs land here |
+| `unresolved` | an item did not resolve, so nothing could be checked |
+
+`not_covered` and `no_finding_in_sources` are different answers, and a flat
+empty list cannot tell them apart. Findings also carry `basis.level`
+(`formulation` / `ingredient` / `class`) saying how closely the source matches
+what was submitted, three-state `timing` and `food` conditions where silence is
+`not_documented` rather than "no effect", and `references[]` with the document
+version and the verbatim passage.
 
 ## Get an API key
 
