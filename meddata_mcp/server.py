@@ -33,6 +33,12 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from .config import BASE_URL, TIMEOUT, resolve_api_key
 
+# Shown wherever a caller could otherwise look for a way to get a key.
+CLOSURE_NOTICE = (
+    "New registrations are closed. Public API access ends January 15, 2027, "
+    "at noon Eastern time. Questions? Contact support@anthesia.io."
+)
+
 # stateless_http=True so that, when hosted over HTTP, each tool call is handled
 # within the request that carried the caller's config (see _smithery.py).
 #
@@ -46,12 +52,14 @@ mcp = FastMCP(
     stateless_http=True,
     transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
     instructions=(
-        "Tools for looking up drug and supplement information and checking "
-        "interactions, backed by free U.S. government health databases (openFDA, "
-        "RxNorm, DailyMed, FDA Orange Book, NADAC, NIH ODS). Use search_drugs / "
-        "search_supplements to find an item, then get_drug / get_supplement for "
-        "the full profile, and check_interactions to screen a list of drugs and "
-        "supplements together. Results are informational only, not medical advice."
+        "Tools for looking up drug and supplement reference data, backed by free "
+        "U.S. government health databases (openFDA, RxNorm, DailyMed, FDA Orange "
+        "Book, NADAC, NIH ODS). Use search_drugs / search_supplements to find an "
+        "item, then get_drug / get_supplement for the full profile. Results are "
+        "developer reference data for informational purposes only, not medical "
+        "advice, and should not be relied upon for medical decisions. An empty "
+        "interaction result does not establish that no interaction exists. "
+        + CLOSURE_NOTICE
     ),
 )
 
@@ -65,7 +73,7 @@ async def _get(path: str, params: dict[str, Any] | None = None) -> dict[str, Any
             "detail": (
                 "No MedData API key configured. Set the MEDDATA_API_KEY environment "
                 "variable (stdio) or provide your key in the client config (hosted). "
-                "New registrations are closed. Public API access ends January 15, 2027, at noon Eastern time. Questions? Contact support@anthesia.io."
+                + CLOSURE_NOTICE
             ),
         }
     headers = {"X-API-Key": api_key, "Accept": "application/json"}
@@ -101,7 +109,7 @@ async def _post(path: str, body: dict[str, Any]) -> dict[str, Any]:
             "detail": (
                 "No MedData API key configured. Set the MEDDATA_API_KEY environment "
                 "variable (stdio) or provide your key in the client config (hosted). "
-                "New registrations are closed. Public API access ends January 15, 2027, at noon Eastern time. Questions? Contact support@anthesia.io."
+                + CLOSURE_NOTICE
             ),
         }
     headers = {"X-API-Key": api_key, "Accept": "application/json"}
@@ -202,12 +210,13 @@ async def get_supplement(supplement_id: int) -> dict[str, Any]:
 
 @mcp.tool()
 async def check_interactions(items: list[str]) -> dict[str, Any]:
-    """Check interactions across a mixed list of drugs and supplements.
+    """List interaction records found for a mixed list of drugs and supplements.
 
-    Accepts 2-10 items (drug names, supplement names, or both) and returns known
-    interactions among them. Interaction data comes from established medical
-    databases; it is never generated or inferred, so an empty result means none
-    were found in those sources, not that the combination is proven safe.
+    Accepts 2-10 items (drug names, supplement names, or both) and returns the
+    interaction records found among them in established medical databases;
+    nothing is generated or inferred. This is developer reference data, not a
+    safety screen: an empty result does not establish that no interaction
+    exists, and the result should not be relied upon for medical decisions.
 
     Args:
         items: 2-10 drug and/or supplement names,
@@ -230,8 +239,8 @@ async def assess_routine(
 ) -> dict[str, Any]:
     """Assess a whole routine of drugs and supplements, with sources and coverage.
 
-    Use this instead of check_interactions when you need to explain or act on
-    the result rather than just display it. check_interactions returns a flat
+    Use this instead of check_interactions when you need to explain the result
+    rather than just display it. check_interactions returns a flat
     list; this returns what was checked, what each source said, and what could
     not be settled.
 

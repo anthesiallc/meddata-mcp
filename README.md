@@ -19,7 +19,7 @@ work happens in the API.
 | `get_drug_by_ndc` | Drug profile by NDC package code |
 | `search_supplements` | Search supplements by name; returns supplement IDs |
 | `get_supplement` | Full supplement fact sheet by ID |
-| `check_interactions` | Interactions across a mixed list of 2-10 drugs/supplements |
+| `check_interactions` | Interaction records found for a mixed list of 2-10 drugs/supplements. Reference data: an empty result does not establish that no interaction exists |
 | `assess_routine` | Full assessment of a routine: per-pair coverage, sources, timing and food conditions |
 | `get_usage` | Current billing period usage and plan limit |
 
@@ -28,7 +28,7 @@ work happens in the API.
 `check_interactions` returns a flat list of interactions. `assess_routine`
 returns the reasoning: what each submitted name resolved to, what was consulted
 for every pair, and the document behind each finding. Reach for it when the
-answer will be explained or acted on rather than just displayed.
+answer will be explained rather than just displayed.
 
 The distinction that matters most is in `pairs_checked[].status`:
 
@@ -154,6 +154,7 @@ MEDDATA_API_KEY=md_your_key .venv/Scripts/python -m meddata_mcp.server
 
 ## Notes
 
-- Data is for informational purposes only and is not medical advice.
-- Interaction data comes from established medical databases; an empty result
-  means none were found in those sources, not that a combination is proven safe.
+- Data is for informational purposes only and is not medical advice. It is
+  developer reference data and should not be relied upon for medical decisions.
+- Interaction data comes from established medical databases. An empty result
+  does not establish that no interaction exists.

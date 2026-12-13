@@ -19,7 +19,7 @@
       "environmentVariables": [
         {
           "name": "MEDDATA_API_KEY",
-          "description": "MedData API key. Get a free one (250 calls/month, no card) at https://meddata.anthesia.io",
+          "description": "Your existing MedData API key. New registrations are closed; public API access ends January 15, 2027, at noon Eastern time.",
           "isRequired": true,
           "format": "string",
           "isSecret": true
