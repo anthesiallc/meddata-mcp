@@ -19,7 +19,8 @@ startCommand:
         type: "string"
         title: "MedData API Key"
         description: >-
-          Your MedData API key. Get a free one (250 calls/month, no card) at
-          https://meddata.anthesia.io
+          Your existing MedData API key. New registrations are closed; public
+          API access ends January 15, 2027, at noon Eastern time. Questions?
+          Contact support@anthesia.io.
   exampleConfig:
     apiKey: "md_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
