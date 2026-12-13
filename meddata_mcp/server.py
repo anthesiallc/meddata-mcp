@@ -9,9 +9,9 @@ This is a thin wrapper: every tool maps to one REST endpoint.
 
 The API key is resolved per request: in stdio/local mode from the
 MEDDATA_API_KEY environment variable; when hosted over HTTP (e.g. on Smithery)
-from each caller's session config. Get a free key (250 calls/month, no card)
-from https://meddata.anthesia.io or by POSTing your email to /api/v1/signup --
-the key comes back in the response.
+from each caller's session config. New registrations are closed: public API
+access ends January 15, 2027, at noon Eastern time, and an existing key keeps
+working until then. Questions: support@anthesia.io.
 
 Run it:
     MEDDATA_API_KEY=md_... meddata-mcp                 # stdio (default)
@@ -65,7 +65,7 @@ async def _get(path: str, params: dict[str, Any] | None = None) -> dict[str, Any
             "detail": (
                 "No MedData API key configured. Set the MEDDATA_API_KEY environment "
                 "variable (stdio) or provide your key in the client config (hosted). "
-                "Get a free key at https://meddata.anthesia.io (no credit card)."
+                "New registrations are closed. Public API access ends January 15, 2027, at noon Eastern time. Questions? Contact support@anthesia.io."
             ),
         }
     headers = {"X-API-Key": api_key, "Accept": "application/json"}
@@ -101,7 +101,7 @@ async def _post(path: str, body: dict[str, Any]) -> dict[str, Any]:
             "detail": (
                 "No MedData API key configured. Set the MEDDATA_API_KEY environment "
                 "variable (stdio) or provide your key in the client config (hosted). "
-                "Get a free key at https://meddata.anthesia.io (no credit card)."
+                "New registrations are closed. Public API access ends January 15, 2027, at noon Eastern time. Questions? Contact support@anthesia.io."
             ),
         }
     headers = {"X-API-Key": api_key, "Accept": "application/json"}

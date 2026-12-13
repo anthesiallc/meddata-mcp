@@ -51,17 +51,12 @@ what was submitted, three-state `timing` and `food` conditions where silence is
 `not_documented` rather than "no effect", and `references[]` with the document
 version and the verbatim passage.
 
-## Get an API key
+## API keys
 
-Free tier is 250 calls/month, no credit card:
+New registrations are closed. Public API access ends January 15, 2027, at noon Eastern time. Questions? Contact support@anthesia.io.
 
-```bash
-curl -X POST https://meddata.anthesia.io/api/v1/signup \
-  -H 'Content-Type: application/json' \
-  -d '{"email":"you@example.com"}'
-```
-
-The key comes back in the `api_key` field of the response.
+An existing MedData API key keeps working until then. Set it as
+`MEDDATA_API_KEY` (below) or in your client's config.
 
 ## Install and run
 
